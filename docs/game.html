@@ -1,0 +1,34 @@
+<!doctype html><title>Rooftop Run</title><style>body{margin:0;background:#19152c;color:white;text-align:center;font:14px monospace}canvas{width:100%;image-rendering:pixelated}button{margin:8px;padding:10px 22px;border-radius:22px;background:#c6ff6c}</style><canvas width="320" height="208"></canvas><figcaption>Rooftop Run · Tap to play</figcaption><button id="jump">Start</button><script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),b=document.querySelector('#jump'),label=document.querySelector('figcaption')
+function box(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
+let seed=8
+function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+let grad=g.createLinearGradient(0,0,0,170)
+;['#302467','#9145a2','#ff7890','#ffbf77'].forEach((v,i)=>grad.addColorStop(i/3,v))
+box(0,0,320,208,grad)
+for(let i=0;i<85;i++){let x=rnd()*320,y=rnd()*80;box(x,y,1,1,'#ffeabd');if(i%9==0){box(x-2,y,5,1,'white');box(x,y-2,1,5,'white')}}
+for(let i=-43;i<44;i++){let w=Math.round(Math.sqrt(1849-i*i));if(i<4||i%6>1)box(221-w,85+i,2*w,1,i<0?'#fff4ad':'#ffc574')}
+for(let i=0;i<13;i++){let x=rnd()*320,y=45+rnd()*65;for(let k=0;k<4;k++)box(x+k*9,y-k*2,28-k*5,2,'#ffadab')}
+for(let j=0;j<3;j++)for(let x=0;x<320;){let w=9+Math.floor(rnd()*22),y=90+j*21+Math.floor(rnd()*40),col=['#99518f','#562e72','#241e49'][j];box(x,y,w,100,col);box(x+4,y-4,6,5,col);if(rnd()<.25)box(x+7,y-18,1,18,col);for(let a=x+3;a<x+w-3;a+=5)for(let d=y+4;d<178;d+=6)if(rnd()<.35)box(a,d,2,3,rnd()<.5?'#ffbe87':'#cb83de');x+=w}
+box(0,177,320,31,'#18152e');box(0,177,320,3,'#ffac96');box(0,180,320,4,'#674981')
+const scene=g.getImageData(0,0,320,208)
+let mode=0,y=0,v=0,x=310,score=0,last=0
+function draw(){
+g.putImageData(scene,0,0)
+for(let i=0;i<12;i++)box((x+32*i)%352-30,188,18,3,'#392b56')
+let cat=['    o   o ','    oo oo ','o   oooooo','o   owowoo',' ooooooopp','  ooooooo ','  oo  oo  ']
+cat.forEach((line,i)=>[...line].forEach((p,j)=>{if(p!=' ')box(38+j*3,156+i*3-y,3,3,({o:'#151126',w:'#ccff63',p:'#ffadc1'})[p])}))
+if(mode){box(x,160,13,17,'#ee547e');box(x-2,158,17,4,'#ffdac1');box(x,166,13,4,'#ffd179')}
+g.font='bold 12px monospace';g.fillStyle='#fffbd8';g.fillText(mode?'SCORE '+score:'★ ROOFTOP RUN',12,20)
+if(mode===2){box(79,77,162,30,'#18152e');g.fillStyle='#c6ff6c';g.fillText('RUN OVER  /  '+score+' PTS',100,96)}
+}
+function frame(now){let dt=Math.min(2,(now-last)/16.67);last=now
+v-=.34*dt;y=Math.max(0,y+v*dt);x-=(2.6+Math.min(2,score*.15))*dt
+if(x<65&&x>29&&y<19){mode=2;b.textContent='Retry';label.textContent='Score · '+score}
+if(x< -16){x=330;score++}
+draw();if(mode===1)requestAnimationFrame(frame)}
+function jump(){if(mode!==1){mode=1;x=310;y=v=score=0;b.textContent='Jump ↑';label.textContent='Tap or press space';last=performance.now();requestAnimationFrame(frame)}else if(!y)v=6.6}
+b.onclick=c.onclick=jump
+addEventListener('keydown',e=>{if(e.code==='Space'&&mode===1&&!e.repeat){e.preventDefault();jump()}})
+draw()
+</script>
