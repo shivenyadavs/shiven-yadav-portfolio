@@ -15,6 +15,16 @@ await p.locator('.pick').nth(1).click()
 await p.locator('article').getByText(/FAISS/).first().waitFor()
 await p.getByText(/Play Rooftop/).click()
 await p.frameLocator('iframe').locator('button').click()
-await p.keyboard.press('Escape')
+await p.locator('dialog button').click()
+await p.getByText('Recruiter mode',{exact:true}).click()
+await p.locator('.brief').waitFor()
+await p.getByText('Dark',{exact:false}).first().click()
+await p.locator('body.dark').waitFor()
+await p.locator('.term summary').click()
+await p.locator('.term input').fill('skills')
+await p.locator('.term input').press('Enter')
+if(!p.url().endsWith('#skills'))throw Error('routing')
 console.log('passed')
 }}finally{await browser.close()}
+
+
